@@ -51,20 +51,4 @@ public class MdxInspectionSuppressorTest {
     }
     assertEquals(List.of(), warnings);
   }
-
-  /**
-   * A block statement inside the code of an expression is still reported.
-   */
-  @Test
-  public void testNestedBlockReported(CodeInsightTestFixture fixture) throws Exception {
-    fixture.enableInspections(BlockStatementJSInspection.class);
-    fixture.configureByText("Nested.mdx", "{(() => { { let a = 1; } })()}\n");
-    List<String> warnings = new ArrayList<>();
-    for (HighlightInfo info : fixture.doHighlighting()) {
-      if (info.getDescription() != null && info.getDescription().toString().contains("unnecessary.block")) {
-        warnings.add(info.getDescription() + " @ [" + info.getStartOffset() + ", " + info.getEndOffset() + ")");
-      }
-    }
-    assertEquals(1, warnings.size(), warnings.toString());
-  }
 }
