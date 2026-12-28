@@ -32,6 +32,7 @@ import consulo.language.psi.util.PsiTreeUtil;
 import consulo.util.lang.CharArrayUtil;
 import consulo.xml.language.psi.XmlTag;
 import consulo.xml.psi.formatter.xml.SyntheticBlock;
+import org.intellij.markdown.MarkdownLanguage;
 import org.intellij.plugin.mdx.lang.MdxLanguage;
 import org.intellij.plugin.mdx.lang.parse.MdxElementTypes;
 import org.intellij.plugin.mdx.lang.parse.MdxTokenTypes;
@@ -40,7 +41,7 @@ import org.intellij.plugins.markdown.injection.MarkdownCodeFenceUtils;
 import org.intellij.plugins.markdown.lang.MarkdownElementTypes;
 import org.intellij.plugins.markdown.lang.MarkdownTokenTypeSets;
 import org.intellij.plugins.markdown.lang.MarkdownTokenTypes;
-import org.intellij.plugins.markdown.lang.formatter.settings.MarkdownCustomCodeStyleSettings;
+import org.intellij.plugins.markdown.lang.formatter.settings.MarkdownCodeStyle;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -284,8 +285,8 @@ public class MdxFormattingModelBuilder extends TemplateLanguageFormattingModelBu
 
     @Override
     protected List<Block> buildChildren() {
-      MarkdownCustomCodeStyleSettings markdownSettings = getSettings().getCustomSettings(MarkdownCustomCodeStyleSettings.class);
-      Wrap wrapping = Wrap.createWrap(markdownSettings.WRAP_TEXT_IF_LONG ? WrapType.NORMAL : WrapType.NONE, false);
+      boolean wrapIfLong = getSettings().getValues(MarkdownLanguage.INSTANCE).get(MarkdownCodeStyle.WRAP_TEXT_IF_LONG);
+      Wrap wrapping = Wrap.createWrap(wrapIfLong ? WrapType.NORMAL : WrapType.NONE, false);
       List<Block> blocks = new ArrayList<>();
       for (TextRange range : splitTextForWrapping(myNode.getText())) {
         blocks.add(new MdxTextRangeBlock(myNode, range.shiftRight(myNode.getStartOffset()), wrapping));
@@ -295,9 +296,9 @@ public class MdxFormattingModelBuilder extends TemplateLanguageFormattingModelBu
 
     @Override
     public Spacing getSpacing(@Nullable Block child1, Block child2) {
-      MarkdownCustomCodeStyleSettings markdownSettings = getSettings().getCustomSettings(MarkdownCustomCodeStyleSettings.class);
-      int maxSpaces = markdownSettings.FORCE_ONE_SPACE_BETWEEN_WORDS ? 1 : Integer.MAX_VALUE;
-      return Spacing.createSpacing(1, maxSpaces, 0, markdownSettings.KEEP_LINE_BREAKS_INSIDE_TEXT_BLOCKS, 0);
+      boolean oneSpace = getSettings().getValues(MarkdownLanguage.INSTANCE).get(MarkdownCodeStyle.FORCE_ONE_SPACE_BETWEEN_WORDS);
+      // there are no line breaks between the words, every line is a text of its own
+      return Spacing.createSpacing(1, oneSpace ? 1 : Integer.MAX_VALUE, 0, true, 0);
     }
   }
 
