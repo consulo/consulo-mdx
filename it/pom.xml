@@ -104,6 +104,19 @@
             <version>${project.version}</version>
             <scope>test</scope>
         </dependency>
+        <!-- the injection support of the xml plugin is loaded with the application, jaxen is provided in the plugin and not inherited -->
+        <dependency>
+            <groupId>jaxen</groupId>
+            <artifactId>jaxen</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- the regexp support of the javascript plugin has the regexp plugin with the provided scope only -->
+        <dependency>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>com.intellij.regexp</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>${project.groupId}</groupId>
             <artifactId>consulo.javascript-base.api</artifactId>
